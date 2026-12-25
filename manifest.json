@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "IG Cinema View",
-  "version": "1.4.0",
+  "name": "Velvet: cinema view for Instagram",
+  "version": "2.0.0",
   "description": "Widens horizontal videos on the Instagram home feed.",
   "permissions": [
     "storage"
@@ -18,12 +18,12 @@
         "default": "Alt+C",
         "mac": "Alt+C"
       },
-      "description": "Toggle Cinema Mode (Mac Option+C / Windows Alt+C)"
+      "description": "Turn Velvet on or off"
     }
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "IG Cinema View",
+    "default_title": "Velvet",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -56,6 +56,7 @@
         "src/modules/state-manager.js",
         "src/modules/layout-manager.js",
         "src/modules/fullscreen.js",
+        "src/modules/dock.js",
         "src/content-main.js"
       ],
       "run_at": "document_idle"

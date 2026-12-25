@@ -23,3 +23,8 @@ video:fullscreen {
   object-fit: contain !important;
   background: #000;
 }
+
+/* No body.ig-cinema-active prefix needed: dock.js removes the class when nothing is wide. */
+.ig-cinema-dock-hidden {
+  visibility: hidden !important;
+}

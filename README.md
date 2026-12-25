@@ -1,6 +1,6 @@
-# IG Cinema View
+# Velvet
 
-IG Cinema View is a Manifest V3 Google Chrome extension that widens horizontal videos on the Instagram home feed.
+Velvet is a Manifest V3 Google Chrome extension that widens horizontal videos on the Instagram home feed.
 
 ---
 
@@ -8,6 +8,7 @@ IG Cinema View is a Manifest V3 Google Chrome extension that widens horizontal v
 
 - **Horizontal videos only**: Posts with a landscape video are widened to fit the window. Vertical and square videos, photos, carousels, and stories keep Instagram's own layout.
 - **Home feed only**: Reels, Explore, Stories, and profiles are untouched.
+- **Messages button**: Instagram's floating Messages button is hidden while it would cover a wide video.
 - **Full screen**: Press `F` to show the horizontal video on screen in full screen. Press `F` or `Esc` to leave.
 - **Stable scrolling**: The post being viewed stays in place when posts are resized.
 - **Keyboard shortcut**: `Option + C` (macOS) or `Alt + C` (Windows and Linux).
@@ -36,6 +37,7 @@ extension/
 │   └── modules/
 │       ├── layout-manager.js     Horizontal video detection, sizing, and scroll position
 │       ├── fullscreen.js         F key full screen
+│       ├── dock.js               Hides the Messages button while it covers a video
 │       ├── state-manager.js      State persistence, route checks, and class synchronization
 │       └── toast.js              Heads-up display notifications
 └── icons/
@@ -62,7 +64,7 @@ extension/
 
 ## Usage
 
-- **Toggle Cinema Mode**: Press `Option + C` (macOS) or `Alt + C` (Windows / Linux), or toggle via the extension popup in the Chrome toolbar.
+- **Turn Velvet on or off**: Press `Option + C` (macOS) or `Alt + C` (Windows / Linux), or toggle via the extension popup in the Chrome toolbar.
 - **Navigation**: Use the left sidebar to navigate. When switching to Reels or Explore, Cinema Mode automatically yields control to native Instagram.
 
 ---
@@ -71,8 +73,8 @@ extension/
 
 | Platform | Shortcut | Action |
 | :--- | :--- | :--- |
-| macOS | `Option + C` (`⌥ + C`) | Toggle Cinema Mode ON / OFF |
-| Windows / Linux | `Alt + C` | Toggle Cinema Mode ON / OFF |
+| macOS | `Option + C` (`⌥ + C`) | Turn Velvet on or off ON / OFF |
+| Windows / Linux | `Alt + C` | Turn Velvet on or off ON / OFF |
 
 ---
 

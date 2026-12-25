@@ -78,13 +78,46 @@ window.IGCinema.LayoutManager = (() => {
     tagUpTo(frame, article, CLASSES.MEDIA_WRAPPER);
   }
 
+  // The column is padded, so measure from what is actually visible in it.
+  function contentLeft(column) {
+    const lefts = [...column.querySelectorAll('img, a')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.width > 0)
+      .map((rect) => rect.left);
+    return lefts.length ? Math.min(...lefts) : undefined;
+  }
+
+  // Left edge of the "Suggested for you" column, if it is beside this post. Found by layout,
+  // not by its title, so it works in any language.
+  function sidebarLeft(article) {
+    for (let el = article.parentElement; el && el !== document.body; el = el.parentElement) {
+      const columnRight = el.getBoundingClientRect().right;
+      for (const sibling of el.parentElement.children) {
+        const rect = sibling.getBoundingClientRect();
+        if (sibling !== el && rect.width > 200 && rect.height > 100 && rect.left >= columnRight - 5) {
+          return contentLeft(sibling) ?? rect.left;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  // The horizontal space a wide post may use. The first post stops short of the sidebar.
+  function bounds(article) {
+    const viewportWidth = document.documentElement.clientWidth;
+    const left = THRESHOLDS.SIDE_GUTTER;
+    const isFirst = article.getBoundingClientRect().top + window.scrollY < THRESHOLDS.FIRST_POST_TOP;
+    const edge = isFirst ? sidebarLeft(article) : undefined;
+    return { left, right: edge ? edge - THRESHOLDS.SIDEBAR_GAP : viewportWidth - left };
+  }
+
   function widen(article, ratio) {
     tagMedia(article);
 
     // Fit both directions so the whole post is visible on screen.
-    const viewportWidth = document.documentElement.clientWidth;
+    const { left, right } = bounds(article);
     const width = Math.floor(Math.min(
-      viewportWidth - THRESHOLDS.SIDE_GUTTER * 2,
+      right - left,
       (window.innerHeight - THRESHOLDS.VERTICAL_GUTTER) / ratio
     ));
 
@@ -96,10 +129,10 @@ window.IGCinema.LayoutManager = (() => {
       if (img.clientWidth > 200 && img.sizes !== `${width}px`) img.sizes = `${width}px`;
     });
 
-    // Center on the viewport, whatever column Instagram placed the post in.
+    // Center in the space available, whatever column Instagram placed the post in.
     const currentShift = parseFloat(article.style.getPropertyValue('--ig-cinema-shift')) || 0;
     const nativeLeft = article.getBoundingClientRect().left - currentShift;
-    const shift = Math.round((viewportWidth - width) / 2 - nativeLeft);
+    const shift = Math.round(left + (right - left - width) / 2 - nativeLeft);
     article.style.setProperty('--ig-cinema-shift', `${shift}px`);
   }
 

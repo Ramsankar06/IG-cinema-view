@@ -7,6 +7,7 @@ Pomegranate is a Manifest V3 Google Chrome extension that widens horizontal vide
 ## Features
 
 - **Horizontal posts only**: Landscape videos, photos, and carousels are widened to fit the window. Vertical and square posts and stories keep Instagram's own layout.
+- **Suggestions stay visible**: The first post is widened only up to the "Suggested for you" sidebar.
 - **Home feed only**: Reels, Explore, Stories, and profiles are untouched.
 - **Messages button**: Instagram's floating Messages button is hidden while it would cover a wide post.
 - **Font**: Montserrat, bundled under the SIL Open Font License (`fonts/OFL.txt`).

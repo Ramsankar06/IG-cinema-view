@@ -6,8 +6,12 @@
   let lastPathname = location.pathname;
 
   function scan() {
+    if (!StateManager.getActive()) return;
     // The viewport is the whole screen in full screen; resizing posts then would move the feed.
-    if (!StateManager.getActive() || document.fullscreenElement) return;
+    if (document.fullscreenElement) {
+      Fullscreen.refresh();
+      return;
+    }
     LayoutManager.apply(true);
     Dock.update();
   }
@@ -23,11 +27,23 @@
 
     if (isTyping || e.repeat) return;
 
+    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && Fullscreen.step(e.code === 'ArrowRight' ? 1 : -1)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
+    if (e.code === 'Space' && Fullscreen.togglePause()) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
     if (e.code === 'KeyF' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       if (!StateManager.getActive()) return;
       e.preventDefault();
       e.stopPropagation();
-      if (!Fullscreen.toggle()) Toast.show('No horizontal video on screen', false, 'F');
+      if (!Fullscreen.toggle()) Toast.show('Nothing to show full screen', false, 'F');
       return;
     }
 

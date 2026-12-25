@@ -20,13 +20,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && changes[STORAGE_KEY] !== undefined) {
-        updateUI(Boolean(changes[STORAGE_KEY].newValue));
+        const isEnabled = Boolean(changes[STORAGE_KEY].newValue);
+        if (isEnabled !== toggle.checked) document.body.classList.add('animate');
+        updateUI(isEnabled);
       }
     });
   }
 
   toggle.addEventListener('change', (e) => {
     const isEnabled = e.target.checked;
+    document.body.classList.add('animate');
     updateUI(isEnabled);
 
     if (chrome?.storage?.local) {

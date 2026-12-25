@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pomegranate: cinema view for Instagram",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Widens horizontal videos on the Instagram home feed.",
   "permissions": [
     "storage"
@@ -21,6 +21,12 @@
       "description": "Turn Pomegranate on or off"
     }
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/Montserrat.ttf"],
+      "matches": ["https://www.instagram.com/*"]
+    }
+  ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "Pomegranate",

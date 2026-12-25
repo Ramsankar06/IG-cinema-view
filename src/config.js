@@ -6,6 +6,7 @@ window.IGCinema.Config = Object.freeze({
   },
   CLASSES: {
     ACTIVE: 'ig-cinema-active',
+    DOCK_HIDDEN: 'ig-cinema-dock-hidden',
     MEDIA_WRAPPER: 'ig-cinema-media-wrapper',
     WIDE: 'data-ig-cinema-wide',
   },

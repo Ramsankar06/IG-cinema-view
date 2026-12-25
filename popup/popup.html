@@ -3,48 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IG Cinema View</title>
+  <title>Velvet</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="toggle-card">
-    <div class="card-info">
-      <span class="card-title">Cinema Mode</span>
-      <span class="status-indicator">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">Active</span>
-      </span>
-    </div>
-    <label class="switch">
-      <input type="checkbox" id="cinemaToggle" checked>
-      <span class="slider"></span>
-    </label>
+  <header>
+    <h1>Velvet</h1>
+    <p>widescreen for your feed</p>
+  </header>
+
+  <!-- A tiny feed: the middle frame stretches open when Velvet is on. -->
+  <div class="stage" aria-hidden="true">
+    <span class="frame small"></span>
+    <span class="frame screen"><span class="sun"></span></span>
+    <span class="frame small"></span>
   </div>
 
-  <div class="shortcuts-container">
-    <div class="shortcut-row">
-      <span class="os-name">Full screen</span>
-      <div class="keys">
-        <kbd>F</kbd>
-      </div>
+  <label class="card toggle-card">
+    <span class="card-info">
+      <span class="card-title">Cinema mode</span>
+      <span class="status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">On</span>
+      </span>
+    </span>
+    <span class="switch">
+      <input type="checkbox" id="cinemaToggle" checked>
+      <span class="slider"></span>
+    </span>
+  </label>
+
+  <dl class="card shortcuts">
+    <div class="row">
+      <dt>Full screen</dt>
+      <dd><kbd>F</kbd></dd>
     </div>
-    <div class="shortcut-row">
-      <span class="os-name">macOS</span>
-      <div class="keys">
-        <kbd>Option</kbd>
-        <span class="key-plus">+</span>
-        <kbd>C</kbd>
-      </div>
+    <div class="row">
+      <dt>On / off · Mac</dt>
+      <dd><kbd>⌥ Option</kbd><kbd>C</kbd></dd>
     </div>
-    <div class="shortcut-row">
-      <span class="os-name">Windows</span>
-      <div class="keys">
-        <kbd>Alt</kbd>
-        <span class="key-plus">+</span>
-        <kbd>C</kbd>
-      </div>
+    <div class="row">
+      <dt>On / off · Windows</dt>
+      <dd><kbd>Alt</kbd><kbd>C</kbd></dd>
     </div>
-  </div>
+  </dl>
 
   <script src="popup.js"></script>
 </body>

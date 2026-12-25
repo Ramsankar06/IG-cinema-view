@@ -8,12 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
     toggle.checked = isEnabled;
     if (isEnabled) {
       statusDot.classList.remove('inactive');
-      statusText.textContent = 'Active';
-      statusText.style.color = '#10b981';
+      statusText.textContent = 'On';
     } else {
       statusDot.classList.add('inactive');
-      statusText.textContent = 'Disabled';
-      statusText.style.color = '#a1a1aa';
+      statusText.textContent = 'Off';
     }
   }
 

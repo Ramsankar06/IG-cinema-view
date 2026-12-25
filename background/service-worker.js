@@ -21,11 +21,6 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 function updateBadge(isEnabled) {
-  if (isEnabled) {
-    chrome.action.setBadgeText({ text: 'ON' });
-    chrome.action.setBadgeBackgroundColor({ color: '#10b981' });
-  } else {
-    chrome.action.setBadgeText({ text: 'OFF' });
-    chrome.action.setBadgeBackgroundColor({ color: '#6b7280' });
-  }
+  chrome.action.setBadgeText({ text: isEnabled ? '' : 'off' });
+  chrome.action.setBadgeBackgroundColor({ color: '#6d5d7a' });
 }

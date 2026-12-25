@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { StateManager, LayoutManager, Fullscreen, Toast } = window.IGCinema;
+  const { StateManager, LayoutManager, Fullscreen, Dock, Toast } = window.IGCinema;
 
   let lastPathname = location.pathname;
 
@@ -9,6 +9,7 @@
     // The viewport is the whole screen in full screen; resizing posts then would move the feed.
     if (!StateManager.getActive() || document.fullscreenElement) return;
     LayoutManager.apply(true);
+    Dock.update();
   }
 
   function handleKeyDown(e) {
@@ -36,12 +37,12 @@
     e.stopPropagation();
 
     if (!StateManager.isHomeFeed()) {
-      Toast.show('Cinema View is for Home Feed only', false);
+      Toast.show('Velvet works on the home feed only', false);
       return;
     }
 
     StateManager.toggle().then((isActive) => {
-      Toast.show(isActive ? 'Cinema Mode: ON' : 'Cinema Mode: OFF', isActive);
+      Toast.show(isActive ? 'Velvet on' : 'Velvet off', isActive);
     });
   }
 
@@ -54,9 +55,13 @@
   }
 
   async function bootstrap() {
-    StateManager.onChange((isActive) => LayoutManager.toggleTo(isActive));
+    StateManager.onChange((isActive) => {
+      LayoutManager.toggleTo(isActive);
+      Dock.update();
+    });
     await StateManager.init();
 
+    window.addEventListener('scroll', Dock.schedule, { passive: true });
     window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', scan);
     // Media events do not bubble, so listen in the capture phase.

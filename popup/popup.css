@@ -1,13 +1,13 @@
 :root {
-  --ink: #140d1f;
+  --ink: #1c0a11;
   --cream: #fbeee6;
-  --muted: #b9a6c2;
+  --muted: #c9a3ab;
   --peach: #ffb38a;
-  --rose: #f2709c;
-  --lilac: #9d7bea;
+  --rose: #e8486c;
+  --ruby: #a81e4e;
   --glass: rgba(255, 255, 255, 0.055);
   --edge: rgba(255, 236, 224, 0.12);
-  --sunset: linear-gradient(115deg, var(--peach), var(--rose) 50%, var(--lilac));
+  --sunset: linear-gradient(115deg, var(--peach), var(--rose) 50%, var(--ruby));
   --serif: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 
@@ -19,8 +19,8 @@ body {
   color: var(--cream);
   font: 12.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background:
-    radial-gradient(220px 180px at 100% 0%, rgba(242, 112, 156, 0.38), transparent 70%),
-    radial-gradient(240px 220px at 0% 35%, rgba(157, 123, 234, 0.32), transparent 70%),
+    radial-gradient(220px 180px at 100% 0%, rgba(232, 72, 108, 0.38), transparent 70%),
+    radial-gradient(240px 220px at 0% 35%, rgba(168, 30, 78, 0.32), transparent 70%),
     radial-gradient(260px 160px at 70% 100%, rgba(255, 179, 138, 0.18), transparent 70%),
     var(--ink);
   user-select: none;
@@ -82,7 +82,7 @@ header p {
   height: 46px;
   filter: saturate(0.25) brightness(0.7);
   transition: width 0.5s cubic-bezier(0.2, 0.9, 0.25, 1), height 0.5s, filter 0.5s, box-shadow 0.5s;
-  background: linear-gradient(180deg, #3b2457, #b8527f 62%, #ffb38a 63%, #2a1838 64%);
+  background: linear-gradient(180deg, #4a0f24, #c22f55 62%, #ffb38a 63%, #2e0b16 64%);
 }
 
 .sun {
@@ -101,7 +101,7 @@ body:has(#cinemaToggle:checked) .screen {
   width: 100%;
   height: 92px;
   filter: none;
-  box-shadow: 0 10px 34px -8px rgba(242, 112, 156, 0.6);
+  box-shadow: 0 10px 34px -8px rgba(232, 72, 108, 0.6);
 }
 
 .card {
@@ -121,17 +121,7 @@ body:has(#cinemaToggle:checked) .screen {
 
 .card-title { display: block; font: 500 15px var(--serif); }
 
-.status { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--peach);
-  box-shadow: 0 0 8px 1px var(--peach);
-}
-
-.status-dot.inactive { background: #6d5d7a; box-shadow: none; }
+.status { display: block; color: var(--muted); }
 
 .switch { position: relative; width: 46px; height: 26px; }
 .switch input { position: absolute; opacity: 0; }

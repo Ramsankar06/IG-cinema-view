@@ -1,16 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.getElementById('cinemaToggle');
-  const statusDot = document.getElementById('statusDot');
   const statusText = document.getElementById('statusText');
   const STORAGE_KEY = 'cinemaModeEnabled';
 
   function updateUI(isEnabled) {
     toggle.checked = isEnabled;
     if (isEnabled) {
-      statusDot.classList.remove('inactive');
       statusText.textContent = 'On';
     } else {
-      statusDot.classList.add('inactive');
       statusText.textContent = 'Off';
     }
   }

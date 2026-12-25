@@ -37,12 +37,12 @@
     e.stopPropagation();
 
     if (!StateManager.isHomeFeed()) {
-      Toast.show('Velvet works on the home feed only', false);
+      Toast.show('Pomegranate works on the home feed only', false);
       return;
     }
 
     StateManager.toggle().then((isActive) => {
-      Toast.show(isActive ? 'Velvet on' : 'Velvet off', isActive);
+      Toast.show(isActive ? 'Pomegranate on' : 'Pomegranate off', isActive);
     });
   }
 

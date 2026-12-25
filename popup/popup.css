@@ -8,7 +8,13 @@
   --glass: rgba(255, 255, 255, 0.055);
   --edge: rgba(255, 236, 224, 0.12);
   --sunset: linear-gradient(115deg, var(--peach), var(--rose) 50%, var(--ruby));
-  --serif: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@font-face {
+  font-family: Montserrat;
+  src: url("../fonts/Montserrat.ttf");
+  font-weight: 100 900;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -17,7 +23,7 @@ body {
   width: 296px;
   padding: 20px 16px 16px;
   color: var(--cream);
-  font: 12.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 500 12px/1.4 var(--font);
   background:
     radial-gradient(220px 180px at 100% 0%, rgba(232, 72, 108, 0.38), transparent 70%),
     radial-gradient(240px 220px at 0% 35%, rgba(168, 30, 78, 0.32), transparent 70%),
@@ -40,7 +46,7 @@ body::after {
 header { text-align: center; }
 
 h1 {
-  font: italic 500 34px/1.1 var(--serif);
+  font: 700 29px/1.2 var(--font);
   letter-spacing: -0.5px;
   background: var(--sunset);
   -webkit-background-clip: text;
@@ -119,37 +125,61 @@ body:has(#cinemaToggle:checked) .screen {
   cursor: pointer;
 }
 
-.card-title { display: block; font: 500 15px var(--serif); }
+.card-title { display: block; font: 600 14px var(--font); }
 
 .status { display: block; color: var(--muted); }
 
-.switch { position: relative; width: 46px; height: 26px; }
-.switch input { position: absolute; opacity: 0; }
+.switch { position: relative; width: 72px; height: 30px; }
+.switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-.slider {
-  position: absolute;
-  inset: 0;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.13);
-  transition: background 0.3s;
+.yoyo {
+  display: block;
+  width: 72px;
+  height: 30px;
+  overflow: visible;
+  pointer-events: none;
+  stroke: #4a0a1c;
+  stroke-width: 9;
 }
 
-.slider::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+.yoyo-track { fill: #e6d3d4; transition: fill 0.3s; }
+.yoyo-string { fill: none; stroke-width: 5; stroke-linecap: round; d: path("M177 224 Q269 224 361 224"); }
+.yoyo-knob { fill: #a5838a; cx: 147px; rx: 42px; transition: fill 0.3s; }
+
+input:checked ~ .yoyo .yoyo-track { fill: #fff0ea; }
+input:checked ~ .yoyo .yoyo-knob { fill: #e8486c; cx: 321px; rx: 40px; }
+input:checked ~ .yoyo .yoyo-string { d: path("M345 224 Q353 219 361 224"); }
+input:focus-visible ~ .yoyo { outline: 2px solid var(--peach); outline-offset: 3px; border-radius: 30px; }
+
+/* Play only after a change, not when the popup opens. Timings and easing are the Lottie file's. */
+.animate .yoyo-knob { animation: knob-off 0.6s cubic-bezier(1, -0.014, 0, 1.002); }
+.animate .yoyo-string { animation: string-off 0.6s cubic-bezier(1, -0.014, 0, 1.002); }
+.animate input:checked ~ .yoyo .yoyo-knob { animation: knob-on 1s cubic-bezier(0.32, 0, 0.67, 0); }
+.animate input:checked ~ .yoyo .yoyo-string { animation: string-on 1s cubic-bezier(0.32, 0, 0.67, 0); }
+
+@keyframes knob-on {
+  0%, 10% { cx: 147px; rx: 42px; }
+  70% { cx: 299px; rx: 42px; }
+  80% { cx: 323px; rx: 38px; }
+  90% { cx: 289px; rx: 42px; }
+  100% { cx: 321px; rx: 40px; }
 }
 
-input:checked + .slider { background: var(--sunset); }
-input:checked + .slider::before { transform: translateX(20px); }
-input:focus-visible + .slider { outline: 2px solid var(--peach); outline-offset: 2px; }
+@keyframes string-on {
+  0%, 10% { d: path("M177 224 Q269 224 361 224"); }
+  70%, 90% { d: path("M325 225 Q343 217 361 225"); }
+  80%, 100% { d: path("M345 224 Q353 219 361 224"); }
+}
+
+@keyframes knob-off {
+  from { cx: 321px; rx: 40px; }
+  to { cx: 147px; rx: 42px; }
+}
+
+@keyframes string-off {
+  from { d: path("M345 224 Q353 219 361 224"); }
+  to { d: path("M177 224 Q269 224 361 224"); }
+}
 
 .shortcuts { margin-top: 10px; padding: 5px 15px; }
 
@@ -168,7 +198,7 @@ kbd {
   min-width: 24px;
   padding: 2px 7px;
   text-align: center;
-  font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 600 10.5px var(--font);
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--edge);
@@ -176,5 +206,5 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

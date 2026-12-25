@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Pomegranate Montserrat";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/Montserrat.ttf");
+  font-weight: 100 900;
+}
+
 .ig-cinema-toast {
   position: fixed;
   top: 24px;
@@ -15,7 +21,8 @@
   box-shadow: 0 12px 40px rgba(32, 6, 14, 0.6), inset 0 0 0 1px rgba(255, 236, 224, 0.14);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Pomegranate Montserrat", sans-serif;
+  font-weight: 500;
   font-size: 13px;
   z-index: 10000000;
   opacity: 0;
@@ -29,10 +36,8 @@
 }
 
 .ig-cinema-toast-title strong {
-  font-family: "New York", "Iowan Old Style", Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 14px;
 }
 
 .ig-cinema-toast-shortcut {

@@ -1,7 +1,7 @@
 window.IGCinema = window.IGCinema || {};
 
-// Instagram's floating "Messages" button sits over the corner of a wide video, where the
-// mute button is. It is hidden only while the two overlap.
+// Instagram's floating "Messages" button sits over the corner of a wide post, where the
+// mute and save buttons are. It is hidden only while the two overlap.
 window.IGCinema.Dock = (() => {
   const { CLASSES } = window.IGCinema.Config;
   let dock = null;
@@ -28,12 +28,12 @@ window.IGCinema.Dock = (() => {
 
   function update() {
     if (document.fullscreenElement) return;
-    const videos = document.querySelectorAll(`article[${CLASSES.WIDE}] video`);
-    if (!dock?.isConnected) dock = videos.length ? findDock() : null;
+    const posts = document.querySelectorAll(`article[${CLASSES.WIDE}]`);
+    if (!dock?.isConnected) dock = posts.length ? findDock() : null;
     if (!dock) return;
 
     const rect = dock.getBoundingClientRect();
-    const covering = [...videos].some((video) => overlaps(video.getBoundingClientRect(), rect));
+    const covering = [...posts].some((post) => overlaps(post.getBoundingClientRect(), rect));
     dock.classList.toggle(CLASSES.DOCK_HIDDEN, covering);
   }
 

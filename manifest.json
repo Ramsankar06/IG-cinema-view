@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Velvet: cinema view for Instagram",
-  "version": "2.0.0",
+  "name": "Pomegranate: cinema view for Instagram",
+  "version": "2.1.0",
   "description": "Widens horizontal videos on the Instagram home feed.",
   "permissions": [
     "storage"
@@ -18,12 +18,12 @@
         "default": "Alt+C",
         "mac": "Alt+C"
       },
-      "description": "Turn Velvet on or off"
+      "description": "Turn Pomegranate on or off"
     }
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Velvet",
+    "default_title": "Pomegranate",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

@@ -18,7 +18,6 @@ window.IGCinema.Toast = (() => {
     if (!el) return;
 
     el.innerHTML = `
-      <span class="ig-cinema-toast-dot ${isActive ? 'active' : 'inactive'}"></span>
       <span class="ig-cinema-toast-title"><strong>${message}</strong></span>
       <span class="ig-cinema-toast-shortcut">${shortcut || (navigator.platform.toUpperCase().includes('MAC') ? 'Option+C' : 'Alt+C')}</span>
     `;

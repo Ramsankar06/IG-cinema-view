@@ -1,18 +1,18 @@
 # IG Cinema View
 
-IG Cinema View is a Manifest V3 Google Chrome extension that transforms Instagram Web into an immersive, widescreen viewing experience. It expands feed posts and horizontal videos to cinema dimensions, adapts portrait media responsively, maintains high-resolution asset delivery, and preserves native Instagram navigation.
+IG Cinema View is a Manifest V3 Google Chrome extension that widens horizontal videos on the Instagram home feed.
 
 ---
 
 ## Features
 
-- **Widescreen Cinema Layout**: Expands horizontal feeds, posts, and videos across the viewport up to 1200px width with automatic proportional height scaling.
-- **Adaptive Orientation**: Intelligently distinguishes landscape, square, and portrait content, preventing pillarboxing or empty side voids on portrait media.
-- **Strict Route Isolation**: Operates exclusively on the Home feed (`instagram.com/`). Reels (`/reels/`, `/reel/`), Explore, and Stories remain untouched in their native layout.
-- **Persistent Header and Stories**: Maintains full visibility and spacing for top navigation and the Stories tray.
-- **Audio Controls**: Video audio mute and unmute toggles remain accessible and layered above media overlays.
-- **High-Resolution Media**: Enforces maximum resolution descriptors from media source sets without disrupting native lazy loading.
-- **Global Keyboard Shortcut**: Toggle Cinema Mode instantly with `Option + C` (macOS) or `Alt + C` (Windows and Linux).
+- **Horizontal videos only**: Posts with a landscape video are widened to fit the window. Vertical and square videos, photos, carousels, and stories keep Instagram's own layout.
+- **Home feed only**: Reels, Explore, Stories, and profiles are untouched.
+- **Full screen**: Press `F` to show the horizontal video on screen in full screen. Press `F` or `Esc` to leave.
+- **Stable scrolling**: The post being viewed stays in place when posts are resized.
+- **Keyboard shortcut**: `Option + C` (macOS) or `Alt + C` (Windows and Linux).
+
+Video resolution is chosen by Instagram's player; the extension does not change it.
 
 ---
 
@@ -29,14 +29,13 @@ extension/
 │   └── popup.js                  Popup toggle and settings controller
 ├── styles/
 │   ├── cinema-core.css           Tokens and toast notification overlay styles
-│   ├── cinema-layout.css         Feed container sizing and centering rules
-│   └── cinema-media.css          Media scaling, article sizing, and control rules
+│   └── cinema-media.css          Sizing rules for horizontal video posts
 ├── src/
 │   ├── config.js                 Constants, selectors, and class names
 │   ├── content-main.js           Main content script orchestrator
 │   └── modules/
-│       ├── layout-manager.js     Feed expansion, orientation, and widget management
-│       ├── media-scaler.js       Resolution scaling and image descriptor handler
+│       ├── layout-manager.js     Horizontal video detection, sizing, and scroll position
+│       ├── fullscreen.js         F key full screen
 │       ├── state-manager.js      State persistence, route checks, and class synchronization
 │       └── toast.js              Heads-up display notifications
 └── icons/

@@ -1,174 +1,113 @@
 window.IGCinema = window.IGCinema || {};
 
+// Widens horizontal video posts only. Nothing outside those <article> elements is touched.
 window.IGCinema.LayoutManager = (() => {
-  const { CLASSES } = window.IGCinema.Config;
+  const { CLASSES, THRESHOLDS } = window.IGCinema.Config;
 
-  function cleanupMessageWidgets() {
-    try {
-      const candidates = document.querySelectorAll('div, button, a');
-      for (const el of candidates) {
-        const text = el.innerText?.trim();
-        if (text === 'Messages' || text === 'Message') {
-          const rect = el.getBoundingClientRect();
-          if (
-            rect.bottom > window.innerHeight - 120 &&
-            rect.right > window.innerWidth - 320 &&
-            rect.width > 0 &&
-            rect.width < 260 &&
-            rect.height > 0 &&
-            rect.height < 90
-          ) {
-            let current = el;
-            while (current && current !== document.body) {
-              const r = current.getBoundingClientRect();
-              if (r.width > 320 || r.height > 120) {
-                break;
-              }
-              const pos = window.getComputedStyle(current).position;
-              if (pos === 'fixed' || pos === 'absolute') {
-                current.classList.add(CLASSES.MESSAGES_WIDGET);
-                current.style.setProperty('display', 'none', 'important');
-                break;
-              }
-              current = current.parentElement;
-            }
-          }
-        }
-      }
-    } catch {}
+  // Box ratio (height / width) of each horizontal post, keyed by its permalink.
+  // Instagram rebuilds posts while scrolling; a remembered post comes back already wide,
+  // so it does not change height under the reader.
+  const ratios = new Map();
+
+  function postKey(article) {
+    const link =
+      article.querySelector('a[href*="/p/"]') || article.querySelector('a[href*="/reel/"]');
+    return link?.getAttribute('href').match(/\/(?:p|reel)\/[^/]+/)?.[0] || article;
   }
 
-  function expandFeed() {
-    try {
-      const potentialSidebars = document.querySelectorAll('main > div > div, main section > div > div');
-      for (const el of potentialSidebars) {
-        const txt = el.textContent || '';
-        if (txt.includes('Suggested for you') && (txt.includes('See all') || txt.includes('Follow') || txt.includes('Switch'))) {
-          if (!el.querySelector('article')) {
-            el.classList.add('ig-cinema-suggested-sidebar');
-            el.style.setProperty('display', 'none', 'important');
-          }
-        }
-      }
-
-      const articles = document.querySelectorAll('article');
-      for (const article of articles) {
-        let p = article.parentElement;
-        while (p && p.tagName !== 'MAIN' && p !== document.body) {
-          p.classList.add('ig-cinema-feed-col');
-          p.style.setProperty('max-width', '100%', 'important');
-          p.style.setProperty('width', '100%', 'important');
-          p = p.parentElement;
-        }
-      }
-    } catch {}
+  function isCarousel(article) {
+    return Boolean(article.querySelector('ul li video, ul li img'));
   }
 
-  function detectOrientation(article) {
-    try {
-      if (article.querySelector('a[href*="/reels/"], a[href*="/reel/"]')) {
-        article.setAttribute('data-orientation', 'portrait');
-        return;
-      }
+  // Returns the box ratio of a horizontal video post, or undefined for any other post.
+  function classify(article) {
+    if (isCarousel(article)) return undefined;
 
-      const video = article.querySelector('video');
-      if (video) {
-        if (video.videoWidth && video.videoHeight) {
-          const ratio = video.videoWidth / video.videoHeight;
-          article.setAttribute('data-orientation', ratio < 0.95 ? 'portrait' : 'landscape');
-          return;
-        } else {
-          video.addEventListener('loadedmetadata', () => {
-            const ratio = video.videoWidth / video.videoHeight;
-            article.setAttribute('data-orientation', ratio < 0.95 ? 'portrait' : 'landscape');
-          }, { once: true });
-        }
+    const key = postKey(article);
+    const video = article.querySelector('video');
+    if (video?.videoWidth && video.videoHeight) {
+      if (video.videoWidth / video.videoHeight < THRESHOLDS.MIN_HORIZONTAL_RATIO) {
+        ratios.delete(key);
+      } else if (!ratios.has(key) && video.clientWidth && video.clientHeight) {
+        ratios.set(key, video.clientHeight / video.clientWidth);
       }
-
-      const img = article.querySelector('img:not(.ig-cinema-avatar):not([alt*="profile" i])');
-      if (img && img.naturalWidth && img.naturalHeight) {
-        const ratio = img.naturalWidth / img.naturalHeight;
-        article.setAttribute('data-orientation', ratio < 0.95 ? 'portrait' : 'landscape');
-        return;
-      }
-
-      const aspectContainer = article.querySelector('div[style*="padding-bottom"]');
-      if (aspectContainer) {
-        const pb = aspectContainer.style.paddingBottom || '';
-        const num = parseFloat(pb);
-        if (num > 105) {
-          article.setAttribute('data-orientation', 'portrait');
-          return;
-        }
-      }
-
-      if (!article.hasAttribute('data-orientation')) {
-        article.setAttribute('data-orientation', 'landscape');
-      }
-    } catch {}
+    }
+    return ratios.get(key);
   }
 
-  function expandMediaWrappers(article) {
-    try {
-      if (
-        article.getAttribute('data-orientation') === 'portrait' ||
-        article.querySelector('a[href*="/reels/"], a[href*="/reel/"]')
-      ) {
-        return;
-      }
+  function widen(article, ratio) {
+    // Before the video loads, the poster image stands in for it.
+    const media =
+      article.querySelector('video') ||
+      [...article.querySelectorAll('img')].find((img) => img.clientWidth > 200);
+    let el = media?.parentElement;
+    while (el && el !== article) {
+      el.classList.add(CLASSES.MEDIA_WRAPPER);
+      el = el.parentElement;
+    }
 
-      const mediaEl = article.querySelector('video, img:not(.ig-cinema-avatar):not([alt*="profile" i])');
-      if (mediaEl) {
-        let parent = mediaEl.parentElement;
-        while (parent && parent !== article) {
-          parent.classList.add(CLASSES.MEDIA_WRAPPER);
-          parent.style.setProperty('max-width', '100%', 'important');
-          parent.style.setProperty('width', '100%', 'important');
-          parent = parent.parentElement;
-        }
-      }
-    } catch {}
+    // Fit both directions so the whole video is visible on screen.
+    const viewportWidth = document.documentElement.clientWidth;
+    const width = Math.floor(Math.min(
+      viewportWidth - THRESHOLDS.SIDE_GUTTER * 2,
+      (window.innerHeight - THRESHOLDS.VERTICAL_GUTTER) / ratio
+    ));
+
+    article.setAttribute(CLASSES.WIDE, '');
+    article.style.setProperty('--ig-cinema-width', `${width}px`);
+
+    // Center on the viewport, whatever column Instagram placed the post in.
+    const currentShift = parseFloat(article.style.getPropertyValue('--ig-cinema-shift')) || 0;
+    const nativeLeft = article.getBoundingClientRect().left - currentShift;
+    const shift = Math.round((viewportWidth - width) / 2 - nativeLeft);
+    article.style.setProperty('--ig-cinema-shift', `${shift}px`);
   }
 
-  function enhanceArticle(article) {
-    if (!article) return;
+  function restore(article) {
+    if (!article.hasAttribute(CLASSES.WIDE)) return;
+    article.removeAttribute(CLASSES.WIDE);
+    article.style.removeProperty('--ig-cinema-width');
+    article.style.removeProperty('--ig-cinema-shift');
+    article
+      .querySelectorAll(`.${CLASSES.MEDIA_WRAPPER}`)
+      .forEach((el) => el.classList.remove(CLASSES.MEDIA_WRAPPER));
+  }
 
-    try {
-      const avatar = article.querySelector('img[alt*="profile" i], img[alt*="profile picture" i]');
-      if (avatar) {
-        avatar.classList.add('ig-cinema-avatar');
+  // Toggling resizes posts above the reader, so hold the post being viewed in place.
+  // Not used while scrolling: moving the page then would fight the reader.
+  function keepScrollPosition(change) {
+    // The post that starts in the upper half of the screen, else the one filling the middle.
+    const middle = window.innerHeight / 2;
+    const articles = [...document.querySelectorAll('article')];
+    const anchor =
+      articles.find((article) => {
+        const { top } = article.getBoundingClientRect();
+        return top > -80 && top < middle;
+      }) || articles.find((article) => article.getBoundingClientRect().bottom > middle);
+    const before = anchor?.getBoundingClientRect().top;
+    const atTop = window.scrollY === 0;
+
+    change();
+
+    if (!anchor || atTop) return;
+    const delta = anchor.getBoundingClientRect().top - before;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  }
+
+  function apply(isActive) {
+    document.querySelectorAll('article').forEach((article) => {
+      const ratio = isActive ? classify(article) : undefined;
+      if (ratio) {
+        widen(article, ratio);
+      } else {
+        restore(article);
       }
-
-      const audioBtn = article.querySelector(
-        'button:has(svg[aria-label*="audio" i]), button[aria-label*="audio" i], button[aria-label*="sound" i], button[aria-label*="mute" i], [aria-label*="Audio" i], div[role="button"]:has(svg[aria-label*="audio" i])'
-      );
-      if (audioBtn) {
-        audioBtn.classList.add(CLASSES.AUDIO_BTN);
-      }
-
-      detectOrientation(article);
-      expandMediaWrappers(article);
-      article.setAttribute(CLASSES.PROCESSED, 'true');
-    } catch {}
+    });
   }
 
-  function scan(container = document) {
-    cleanupMessageWidgets();
-    expandFeed();
-
-    const articles = container.querySelectorAll('article');
-    articles.forEach(enhanceArticle);
+  function toggleTo(isActive) {
+    keepScrollPosition(() => apply(isActive));
   }
 
-  function init() {
-    cleanupMessageWidgets();
-    expandFeed();
-  }
-
-  return {
-    init,
-    scan,
-    enhanceArticle,
-    expandFeed,
-  };
+  return { apply, toggleTo };
 })();

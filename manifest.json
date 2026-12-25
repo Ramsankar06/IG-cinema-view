@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IG Cinema View",
-  "version": "1.2.1",
-  "description": "Transforms Instagram Web into a full-viewport, cinema-style viewing experience with adaptive aspect ratios and maximum media resolution.",
+  "version": "1.4.0",
+  "description": "Widens horizontal videos on the Instagram home feed.",
   "permissions": [
     "storage"
   ],
@@ -42,7 +42,6 @@
       ],
       "css": [
         "styles/cinema-core.css",
-        "styles/cinema-layout.css",
         "styles/cinema-media.css"
       ],
       "run_at": "document_start"
@@ -55,8 +54,8 @@
         "src/config.js",
         "src/modules/toast.js",
         "src/modules/state-manager.js",
-        "src/modules/media-scaler.js",
         "src/modules/layout-manager.js",
+        "src/modules/fullscreen.js",
         "src/content-main.js"
       ],
       "run_at": "document_idle"

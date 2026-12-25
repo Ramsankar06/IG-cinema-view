@@ -1,142 +1,76 @@
 (() => {
   'use strict';
 
-  const { StateManager, LayoutManager, MediaScaler, Toast } = window.IGCinema;
+  const { StateManager, LayoutManager, Fullscreen, Toast } = window.IGCinema;
 
-  let scanTimer = null;
   let lastPathname = location.pathname;
 
+  function scan() {
+    // The viewport is the whole screen in full screen; resizing posts then would move the feed.
+    if (!StateManager.getActive() || document.fullscreenElement) return;
+    LayoutManager.apply(true);
+  }
+
   function handleKeyDown(e) {
-    const activeEl = document.activeElement;
+    const el = document.activeElement;
     const isTyping =
-      activeEl &&
-      (activeEl.tagName === 'INPUT' ||
-        activeEl.tagName === 'TEXTAREA' ||
-        activeEl.isContentEditable ||
-        activeEl.getAttribute('role') === 'textbox');
+      el &&
+      (el.tagName === 'INPUT' ||
+        el.tagName === 'TEXTAREA' ||
+        el.isContentEditable ||
+        el.getAttribute('role') === 'textbox');
 
-    if (isTyping) return;
+    if (isTyping || e.repeat) return;
 
-    const isKeyC =
-      e.code === 'KeyC' ||
-      e.key === 'c' ||
-      e.key === 'C' ||
-      e.key === 'ç' ||
-      e.key === 'Ç';
-
-    if (e.altKey && isKeyC) {
+    if (e.code === 'KeyF' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      if (!StateManager.getActive()) return;
       e.preventDefault();
       e.stopPropagation();
-
-      if (!StateManager.isHomeFeed()) {
-        Toast.show('Cinema View is for Home Feed only', false);
-        return;
-      }
-
-      StateManager.toggle().then((isActive) => {
-        Toast.show(isActive ? 'Cinema Mode: ON' : 'Cinema Mode: OFF', isActive);
-        if (isActive) {
-          LayoutManager.scan();
-          MediaScaler.scan();
-        }
-      });
+      if (!Fullscreen.toggle()) Toast.show('No horizontal video on screen', false, 'F');
+      return;
     }
+
+    if (!e.altKey || e.code !== 'KeyC') return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!StateManager.isHomeFeed()) {
+      Toast.show('Cinema View is for Home Feed only', false);
+      return;
+    }
+
+    StateManager.toggle().then((isActive) => {
+      Toast.show(isActive ? 'Cinema Mode: ON' : 'Cinema Mode: OFF', isActive);
+    });
   }
 
-  function triggerScan() {
-    if (!StateManager.getActive()) return;
-
-    if (scanTimer) clearTimeout(scanTimer);
-    scanTimer = setTimeout(() => {
-      if (StateManager.getActive()) {
-        LayoutManager.scan();
-        MediaScaler.scan();
-      }
-    }, 120);
-  }
-
+  // Instagram navigates with history.pushState in the page's own JS world,
+  // which a content script cannot hook, so the path is polled.
   function handleRouteChange() {
-    if (location.pathname !== lastPathname) {
-      lastPathname = location.pathname;
-      const isActive = StateManager.sync();
-      if (isActive) {
-        triggerScan();
-      }
-    }
+    if (location.pathname === lastPathname) return;
+    lastPathname = location.pathname;
+    StateManager.sync();
   }
-
-  const origPushState = history.pushState;
-  history.pushState = function (...args) {
-    origPushState.apply(this, args);
-    handleRouteChange();
-  };
-
-  const origReplaceState = history.replaceState;
-  history.replaceState = function (...args) {
-    origReplaceState.apply(this, args);
-    handleRouteChange();
-  };
-
-  window.addEventListener('popstate', handleRouteChange);
-  setInterval(handleRouteChange, 100);
-
-  window.addEventListener('click', () => {
-    setTimeout(handleRouteChange, 40);
-  }, true);
 
   async function bootstrap() {
+    StateManager.onChange((isActive) => LayoutManager.toggleTo(isActive));
     await StateManager.init();
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', onDOMReady);
-    } else {
-      onDOMReady();
-    }
-  }
-
-  function onDOMReady() {
-    LayoutManager.init();
-
-    const runInitialScan = () => {
-      if (StateManager.getActive()) {
-        LayoutManager.scan();
-        MediaScaler.scan();
-      }
-    };
-
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(runInitialScan, { timeout: 1000 });
-    } else {
-      setTimeout(runInitialScan, 300);
-    }
-
     window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('resize', scan);
+    // Media events do not bubble, so listen in the capture phase.
+    document.addEventListener('loadedmetadata', scan, true);
+    document.addEventListener('resize', scan, true);
+    setInterval(handleRouteChange, 250);
 
-    const observer = new MutationObserver((mutations) => {
-      let hasNewArticles = false;
-      for (const m of mutations) {
-        if (m.addedNodes.length > 0) {
-          for (const node of m.addedNodes) {
-            if (node.nodeType === 1 && (node.tagName === 'ARTICLE' || node.querySelector?.('article'))) {
-              hasNewArticles = true;
-              break;
-            }
-          }
-        }
-        if (hasNewArticles) break;
-      }
-
-      if (hasNewArticles && StateManager.getActive()) {
-        triggerScan();
-      }
+    // Scan straight from the observer, not on a timer. Instagram unloads posts above the reader
+    // and reserves their wide height; a rebuilt post must be wide again before anything else
+    // happens, or the feed jumps.
+    new MutationObserver(scan).observe(document.body, {
+      childList: true,
+      subtree: true,
     });
-
-    if (document.body) {
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-    }
   }
 
   bootstrap();

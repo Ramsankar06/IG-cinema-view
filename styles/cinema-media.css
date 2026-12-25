@@ -1,60 +1,25 @@
-body.ig-cinema-active article {
-  width: 100% !important;
-  max-width: 630px !important;
-  margin: 24px auto 36px auto !important;
-  box-sizing: border-box !important;
+/* Chrome's scroll anchoring reacts to a rebuilt post being widened and throws the reader back. */
+html.ig-cinema-active {
+  overflow-anchor: none;
+  overflow-x: clip;
 }
 
-body.ig-cinema-active article[data-cinema-mode="widescreen"] {
-  max-width: min(1200px, calc(100vw - 120px)) !important;
+body.ig-cinema-active article[data-ig-cinema-wide] {
+  width: var(--ig-cinema-width) !important;
+  min-width: var(--ig-cinema-width) !important;
+  max-width: none !important;
   position: relative !important;
-  background-color: #0b0b0b !important;
-  border-radius: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9) !important;
+  left: var(--ig-cinema-shift, 0px);
+  z-index: 1;
 }
 
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[style*="max-width: 470"],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[style*="max-width: 600"],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[style*="max-width: 630"],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[style*="width: 468"],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[style*="width: 470"],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] .ig-cinema-media-wrapper {
+body.ig-cinema-active article[data-ig-cinema-wide] .ig-cinema-media-wrapper {
+  width: 100% !important;
   max-width: 100% !important;
-  width: 100% !important;
 }
 
-body.ig-cinema-active article[data-cinema-mode="widescreen"] video,
-body.ig-cinema-active article[data-cinema-mode="widescreen"] img:not([alt*="profile" i]):not(.ig-cinema-avatar) {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: 84vh !important;
+/* F key: show the whole frame, whatever fit Instagram set on the video. */
+video:fullscreen {
   object-fit: contain !important;
-  display: block !important;
-}
-
-body.ig-cinema-active article img.ig-cinema-avatar,
-body.ig-cinema-active article img[alt*="profile" i] {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
-  max-width: 42px !important;
-  max-height: 42px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-}
-
-body.ig-cinema-active article[data-cinema-mode="widescreen"] .ig-cinema-audio-btn,
-body.ig-cinema-active article[data-cinema-mode="widescreen"] button[aria-label*="audio" i],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] button[aria-label*="sound" i],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] button[aria-label*="mute" i],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] button[aria-label*="volume" i],
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div[role="button"]:has(svg[aria-label*="audio" i]),
-body.ig-cinema-active article[data-cinema-mode="widescreen"] div:has(> button[aria-label*="audio" i]) {
-  z-index: 99 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  cursor: pointer !important;
+  background: #000;
 }

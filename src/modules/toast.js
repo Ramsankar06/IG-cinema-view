@@ -13,14 +13,14 @@ window.IGCinema.Toast = (() => {
     return toastEl;
   }
 
-  function show(message, isActive) {
+  function show(message, isActive, shortcut) {
     const el = getToastElement();
     if (!el) return;
 
     el.innerHTML = `
       <span class="ig-cinema-toast-dot ${isActive ? 'active' : 'inactive'}"></span>
-      <span class="ig-cinema-toast-title">Cinema View: <strong>${isActive ? 'ON' : 'OFF'}</strong></span>
-      <span class="ig-cinema-toast-shortcut">${navigator.platform.toUpperCase().includes('MAC') ? 'Option+C' : 'Alt+C'}</span>
+      <span class="ig-cinema-toast-title"><strong>${message}</strong></span>
+      <span class="ig-cinema-toast-shortcut">${shortcut || (navigator.platform.toUpperCase().includes('MAC') ? 'Option+C' : 'Alt+C')}</span>
     `;
 
     el.classList.add('visible');

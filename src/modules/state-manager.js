@@ -40,7 +40,7 @@ window.IGCinema.StateManager = (() => {
       body?.classList.add(CLASSES.ACTIVE);
     } else {
       root?.classList.remove(CLASSES.ACTIVE);
-      body?.classList.remove(CLASSES.ACTIVE, CLASSES.NAV_REVEALED);
+      body?.classList.remove(CLASSES.ACTIVE);
     }
 
     notify(shouldBeActive);

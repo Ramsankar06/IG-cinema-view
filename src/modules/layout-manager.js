@@ -1,6 +1,6 @@
 window.IGCinema = window.IGCinema || {};
 
-// Widens horizontal video posts only. Nothing outside those <article> elements is touched.
+// Widens horizontal posts (videos, photos, carousels) only. Nothing outside those <article> elements is touched.
 window.IGCinema.LayoutManager = (() => {
   const { CLASSES, THRESHOLDS } = window.IGCinema.Config;
 
@@ -19,34 +19,69 @@ window.IGCinema.LayoutManager = (() => {
     return Boolean(article.querySelector('ul li video, ul li img'));
   }
 
-  // Returns the box ratio of a horizontal video post, or undefined for any other post.
-  function classify(article) {
-    if (isCarousel(article)) return undefined;
+  // Instagram also uses <img> for avatars, which are far smaller than a post's media.
+  function postImage(article) {
+    return [...article.querySelectorAll('img')].find((img) => img.clientWidth > 200);
+  }
 
+  // Returns the box ratio of a horizontal post, or undefined for any other post.
+  function classify(article) {
     const key = postKey(article);
-    const video = article.querySelector('video');
-    if (video?.videoWidth && video.videoHeight) {
-      if (video.videoWidth / video.videoHeight < THRESHOLDS.MIN_HORIZONTAL_RATIO) {
-        ratios.delete(key);
-      } else if (!ratios.has(key) && video.clientWidth && video.clientHeight) {
-        ratios.set(key, video.clientHeight / video.clientWidth);
+    const carousel = isCarousel(article);
+    const video = article.querySelector(carousel ? 'ul li video' : 'video');
+
+    if (video && !carousel) {
+      // A lone video is judged by its own shape, once it is known.
+      if (video.videoWidth && video.videoHeight) {
+        if (video.videoWidth / video.videoHeight < THRESHOLDS.MIN_HORIZONTAL_RATIO) {
+          ratios.delete(key);
+        } else if (!ratios.has(key)) {
+          remember(key, video);
+        }
+      }
+    } else if (!ratios.has(key)) {
+      // Photos and carousels are judged by the box Instagram shows them in.
+      const media = carousel ? article.querySelector('ul li img, ul li video') : postImage(article);
+      if (media && media.clientHeight / media.clientWidth <= 1 / THRESHOLDS.MIN_HORIZONTAL_RATIO) {
+        remember(key, media);
       }
     }
     return ratios.get(key);
   }
 
-  function widen(article, ratio) {
-    // Before the video loads, the poster image stands in for it.
-    const media =
-      article.querySelector('video') ||
-      [...article.querySelectorAll('img')].find((img) => img.clientWidth > 200);
-    let el = media?.parentElement;
-    while (el && el !== article) {
-      el.classList.add(CLASSES.MEDIA_WRAPPER);
-      el = el.parentElement;
+  function remember(key, media) {
+    if (media.clientWidth > 200 && media.clientHeight) {
+      ratios.set(key, media.clientHeight / media.clientWidth);
+    }
+  }
+
+  function tagUpTo(element, stop, className) {
+    for (let el = element; el && el !== stop; el = el.parentElement) {
+      el.classList.add(className);
+    }
+  }
+
+  function tagMedia(article) {
+    if (!isCarousel(article)) {
+      // Before a video loads, its poster image stands in for it.
+      const media = article.querySelector('video') || postImage(article);
+      if (media) tagUpTo(media.parentElement, article, CLASSES.MEDIA_WRAPPER);
+      return;
     }
 
-    // Fit both directions so the whole video is visible on screen.
+    article.querySelectorAll('ul li img, ul li video').forEach((media) => {
+      tagUpTo(media.parentElement, media.closest('li'), CLASSES.SLIDE);
+    });
+    // The list and its closest parents are 1px wide by design; start at the visible frame.
+    let frame = article.querySelector('ul');
+    while (frame && frame !== article && frame.clientWidth < 200) frame = frame.parentElement;
+    tagUpTo(frame, article, CLASSES.MEDIA_WRAPPER);
+  }
+
+  function widen(article, ratio) {
+    tagMedia(article);
+
+    // Fit both directions so the whole post is visible on screen.
     const viewportWidth = document.documentElement.clientWidth;
     const width = Math.floor(Math.min(
       viewportWidth - THRESHOLDS.SIDE_GUTTER * 2,
@@ -55,6 +90,11 @@ window.IGCinema.LayoutManager = (() => {
 
     article.setAttribute(CLASSES.WIDE, '');
     article.style.setProperty('--ig-cinema-width', `${width}px`);
+
+    // Ask for a photo file that matches the new size, so it is not just stretched.
+    article.querySelectorAll('img[srcset]').forEach((img) => {
+      if (img.clientWidth > 200 && img.sizes !== `${width}px`) img.sizes = `${width}px`;
+    });
 
     // Center on the viewport, whatever column Instagram placed the post in.
     const currentShift = parseFloat(article.style.getPropertyValue('--ig-cinema-shift')) || 0;
@@ -68,9 +108,9 @@ window.IGCinema.LayoutManager = (() => {
     article.removeAttribute(CLASSES.WIDE);
     article.style.removeProperty('--ig-cinema-width');
     article.style.removeProperty('--ig-cinema-shift');
-    article
-      .querySelectorAll(`.${CLASSES.MEDIA_WRAPPER}`)
-      .forEach((el) => el.classList.remove(CLASSES.MEDIA_WRAPPER));
+    [CLASSES.MEDIA_WRAPPER, CLASSES.SLIDE].forEach((className) => {
+      article.querySelectorAll(`.${className}`).forEach((el) => el.classList.remove(className));
+    });
   }
 
   // Toggling resizes posts above the reader, so hold the post being viewed in place.
@@ -109,5 +149,5 @@ window.IGCinema.LayoutManager = (() => {
     keepScrollPosition(() => apply(isActive));
   }
 
-  return { apply, toggleTo };
+  return { apply, toggleTo, tagMedia };
 })();

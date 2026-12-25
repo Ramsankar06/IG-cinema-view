@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pomegranate: cinema view for Instagram",
-  "version": "2.2.0",
-  "description": "Widens horizontal videos on the Instagram home feed.",
+  "version": "2.3.0",
+  "description": "Widens horizontal videos and photos on the Instagram home feed.",
   "permissions": [
     "storage"
   ],
